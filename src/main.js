@@ -1,5 +1,6 @@
 import './style.css'
 import { callGPTAPI, Chatbot } from './chatbot.js'
+import Swal from 'sweetalert2'
 
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd_FqfgUxzqVYMYNe3ebtcgNDhqsydwWrLz7PrOx4PuXuOTsA/formResponse';
 
@@ -135,8 +136,13 @@ submitAllBtn.addEventListener('click', async () => {
   
   // 필수 항목 확인
   if (!name || !studentId || !message) {
-    submitAllMessage.innerHTML = '⚠️ 이름, 학번, 하고싶은 말은 필수 입력 항목입니다.';
-    submitAllMessage.className = 'message error';
+    await Swal.fire({
+      icon: 'warning',
+      title: '필수 입력 항목',
+      text: '이름, 학번, 하고싶은 말은 필수 입력 항목입니다.',
+      confirmButtonText: '확인',
+      confirmButtonColor: '#667eea'
+    });
     return;
   }
   
@@ -176,8 +182,16 @@ submitAllBtn.addEventListener('click', async () => {
     
     // 3. 자기 성찰 + GPT 피드백 제출 (작성된 경우)
     if (reflectionText) {
-      submitAllMessage.innerHTML = 'GPT 피드백 생성 중...';
-      submitAllMessage.className = 'message';
+      // GPT 피드백 생성 중 알림
+      Swal.fire({
+        title: 'GPT 피드백 생성 중...',
+        text: '잠시만 기다려주세요',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
       
       const feedback = await callGPTAPI(
         [{ role: 'user', content: `다음은 어제 공부한 시간에 대한 자기 성찰입니다. 격려와 건설적인 피드백을 제공해주세요:\n\n${reflectionText}` }],
@@ -200,17 +214,42 @@ submitAllBtn.addEventListener('click', async () => {
       });
     }
     
-    submitAllMessage.innerHTML = '✅ 모든 내용이 제출되었습니다! 감사합니다 😊';
-    submitAllMessage.className = 'message success';
+    // 제출 완료 알림
+    await Swal.fire({
+      icon: 'success',
+      title: '제출 완료! 🎉',
+      html: `
+        <p style="font-size: 1.1em; margin-bottom: 10px;">모든 내용이 성공적으로 제출되었습니다!</p>
+        <p style="color: #718096; font-size: 0.95em;">감사합니다 😊</p>
+      `,
+      confirmButtonText: '확인',
+      confirmButtonColor: '#667eea',
+      width: '500px',
+      customClass: {
+        popup: 'swal-custom-popup',
+        title: 'swal-custom-title',
+        htmlContainer: 'swal-custom-html'
+      }
+    });
     
     // 폼 초기화
     document.getElementById('surveyForm').reset();
     document.getElementById('reflectionInput').value = '';
     chatbot.reset();
+    gptFeedback.style.display = 'none';
     
   } catch (error) {
-    submitAllMessage.innerHTML = `❌ 제출 중 오류가 발생했습니다: ${error.message} 😅`;
-    submitAllMessage.className = 'message error';
+    await Swal.fire({
+      icon: 'error',
+      title: '제출 실패',
+      html: `
+        <p style="font-size: 1.1em; margin-bottom: 10px;">제출 중 오류가 발생했습니다.</p>
+        <p style="color: #718096; font-size: 0.95em;">${error.message}</p>
+      `,
+      confirmButtonText: '확인',
+      confirmButtonColor: '#f56565',
+      width: '500px'
+    });
   } finally {
     submitAllBtn.disabled = false;
     submitAllBtn.innerHTML = '<span class="btn-text">모든 내용 한 번에 제출하기</span> <span class="btn-icon">🚀</span>';

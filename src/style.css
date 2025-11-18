@@ -13,6 +13,22 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* SweetAlert2 커스텀 스타일 */
+.swal-custom-popup {
+  border-radius: 20px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2) !important;
+}
+
+.swal-custom-title {
+  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important;
+  font-weight: 700 !important;
+  color: #2d3748 !important;
+}
+
+.swal-custom-html {
+  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important;
+}
+
 * {
   box-sizing: border-box;
 }
